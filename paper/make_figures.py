@@ -25,9 +25,12 @@ P = rd("pixel_prototypes.csv"); mean = lambda k, u: np.mean([100 * float(r["test
 U = [400, 1600, 4096]; fig, ax = plt.subplots(figsize=(5.4, 3.0))
 for k, c, m, n, dy in (("kmeans", BLUE, "o", "One layer, learned", 9), ("patches", GRAY, "s", "One layer, unlearned patches", -13)):
     x = [4 * u for u in U]; y = [mean(k, u) for u in U]; ax.errorbar(x, y, yerr=[sdv(k, u) for u in U], color=c, lw=2, marker=m, ms=7, mec="white", mew=1.2, label=n)
-    for a, b, off in zip(x, y, ((0, dy), (14, -12) if k == "kmeans" else (0, dy), (16, 5) if k == "kmeans" else (16, -9))): ax.annotate(f"{b:.1f}", (a, b), xytext=off, textcoords="offset points", ha="center", fontsize=8)
-D = [r for r in rd("depth.csv") if r["layers"] in ("L1", "L1-L2", "L1-L3", "L1-L4") and r["network"] == "deep"]
-ax.plot([int(r["features"]) for r in D], [100 * float(r["test_acc"]) for r in D], ls="--", lw=2, color=INK, marker="D", ms=6.5, mec="white", mew=1.2, label="1 to 4 layers, learned (one seed)")
-for r, dx, dy in zip(D[1:], (0, 0, -20), (9, 9, 7)): ax.annotate({"L1-L2": "2 layers", "L1-L3": "3 layers", "L1-L4": "4 layers"}[r["layers"]], (int(r["features"]), 100 * float(r["test_acc"])), xytext=(dx, dy), textcoords="offset points", ha="center", fontsize=8)
+    for a, b, off in zip(x, y, ((0, dy) if k == "patches" else (-10, 7), (-17, 2) if k == "kmeans" else (15, -10), (16, 5) if k == "kmeans" else (16, -9))): ax.annotate(f"{b:.1f}", (a, b), xytext=off, textcoords="offset points", ha="center", fontsize=8)
+for k, c in (("learned", BLUE), ("unlearned", GRAY)):      # colour = learned or not, line style = one layer or several
+    D = [r for r in rd("depth.csv") if r["layers"] in ("L1", "L1-L2", "L1-L3", "L1-L4") and r["network"] == "deep" and r["prototypes"] == k]
+    X, Y = [int(r["features"]) for r in D], [100 * float(r["test_acc"]) for r in D]
+    ax.plot(X, Y, ls="--", lw=1.6, color=c, marker="D", ms=6, mfc="white", mec=c, mew=1.6, label=f"1 to 4 layers, {k} (one seed)")
+    if k == "learned":                                         # the unlearned points sit at the same x positions
+        for n, x, y in zip((2, 3, 4), X[1:], Y[1:]): ax.annotate(f"{n} layers", (x, y), xytext=(0, 9) if n < 4 else (-14, 9), textcoords="offset points", ha="center", fontsize=8)
 ax.set_ylim(69, 81); ax.set_xlim(0, 18200); ax.set_xlabel("Read-out features"); ax.set_ylabel("Test accuracy (%)"); ax.grid(axis="y", color=GRID, lw=0.7); ax.set_axisbelow(True); ax.legend(frameon=False, fontsize=8, loc="lower right"); ax.xaxis.set_major_formatter(lambda v, _: f"{int(v):,}")
 fig.savefig("figures/width_depth.pdf", bbox_inches="tight"); plt.close(fig); print("figures written")

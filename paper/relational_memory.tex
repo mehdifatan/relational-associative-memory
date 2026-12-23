@@ -19,10 +19,10 @@
 Networks with local, label-free learning are often reported without asking whether an \emph{unlearned} network of the same structure would do as well.
 We study a relational associative memory for images: an adaptive-resonance memory that stores parts of an image and relations between neighbouring parts, with labels used
 only in a final linear read-out. The main components are compared with matched controls of the same size on CIFAR-10. Structure gives consistent gains: relations add 2.3 points over
-parts alone, the relational code beats random features of the same size by 1.9 points, a second memory in series adds 1.1, and giving each image region its own prototypes adds 0.6.
+parts alone, the relational code beats random features of the same size by 1.9 points, a second module in series adds 1.1, and giving each image region its own prototypes adds 0.6.
 Learning helps only under specific conditions. Plain competitive learning is \emph{worse} than random prototypes ($-0.6$), because learned prototypes crowd onto the dominant directions
 of the input; a local anti-Hebbian decorrelation step reverses this ($+0.6$, 5 of 5 seeds). On whitened pixel patches, learned prototypes beat the exact patches they start from in nine
-of nine seed-matched pairs ($+0.9$ to $+2.1$), but unlearned patches already reach most of the accuracy (78.1\,\% against 79.0\,\%). Learning rates that fall with a prototype's age cut the
+of nine seed-matched pairs ($+0.9$ to $+2.1$), but unlearned patches already reach most of the accuracy (78.1\,\% against 79.0\,\%). In a four-layer network, learning helps in every layer, but the benefit of the second layer is the same without it. Learning rates that fall with a prototype's age cut the
 drift seen by a frozen read-out from 3.1 to 0.1 points, and a surprise signal from a separate monitor memory detects every new context without labels. We also report the many variants that did not help.
 \end{abstract}
 
@@ -93,7 +93,7 @@ a_k(x)=\max\bigl(0,\ \bar d(x)-d_k(x)\bigr),\qquad d_k(x)=\lVert x-w_k\rVert,\qu
 a soft competition in which only prototypes closer than average respond. Responses are averaged over image regions.
 
 \paragraph{Extensions.}
-\emph{Streams}: one memory per Gabor frequency, plus one for coarse colour. \emph{Two modules}: a second memory reads the code of the first. \emph{Lateral weights}: responses inhibit each other through a matrix that grows between
+\emph{Streams}: one memory per Gabor frequency, plus one for coarse colour. \emph{Two modules}: a second memory reads the code of the first, directly or after a second Gabor stage. \emph{Cascade}: it also receives the input of the first. \emph{Lateral weights}: responses inhibit each other through a matrix that grows between
 positively correlated units, with bounded total inhibition \cite{foldiak1990}. \emph{Regional prototypes}: each of 4 or 16 image regions has its own prototypes, learned only from that region; in the 16-region model the total number of prototypes equals
 that of the shared model.
 
@@ -115,10 +115,40 @@ unlearned weights in the same structure. The first row uses 20\,000 training ima
 With the ART memory, parts and relations together reached 0.598 against 0.575 for parts alone (2 seeds, 20\,000 images), and the gain was similar for $k$-means ($+2.1$) and for randomly chosen prototypes ($+2.6$). On the full training set, with 600 part and 1200 relation prototypes, the
 relational code added to the Gabor maps reached $0.708\pm0.003$, which is $+1.94\pm0.17$ over random features of the same size (5/5 seeds) and $+7.5$ over the Gabor maps alone. With unlearned random prototypes the relational code already gained $+1.36\pm0.31$ (5/5), so most of the gain comes from the structure. The gain is therefore not explained by the number of features.
 
-Three structural changes helped further. One memory per frequency beat one shared memory with six frequencies ($+0.56\pm0.21$, 3/3) but not with three. A second memory in series added $+1.14\pm0.20$ (3/3); a third lowered accuracy.
-Regional prototypes beat a shared set at the same size: $+0.35\pm0.06$ for quadrants and $+0.58\pm0.09$ for 16 regions (3/3 each), reaching $0.7515\pm0.0002$. Each regional set only has to represent what occurs in its part of the image.
+Table~\ref{tab:build} shows how the model was built up from there. One memory per frequency beat one shared memory with six frequencies ($+0.56\pm0.21$, 3/3) but not with three.
+A second module in series, a second Gabor stage followed by a second memory, added $+1.14\pm0.20$ (3/3). A plain second memory did as well, so we kept the simpler form; a third module lowered accuracy.
+Regional prototypes beat a shared set at the same size: $+0.35\pm0.06$ for quadrants and $+0.58\pm0.09$ for 16 regions (3/3 each). Each regional set only has to represent what occurs in its part of the image.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lccc@{}}
+\toprule
+Model (3 seeds) & Accuracy & Step & vs random features \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{A. Six frequency streams}} \\
+Gabor maps only & 0.654 & -- & -- \\
++ one memory per stream & $0.704\pm0.001$ & $+5.0$ & $+0.72\pm0.20$ (3/3) \\
++ second module (Gabor stage, then memory) & $0.715\pm0.003$ & $+1.14\pm0.20$ (3/3) & $+0.80\pm0.12$ (3/3) \\
++ third module & $0.708\pm0.001$ & $-0.72\pm0.30$ (0/3) & $-0.77\pm0.05$ (0/3) \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{B. With coarse colour in the read-out and as a seventh stream; the second module is a plain memory}} \\
+Gabor maps + coarse colour only & 0.684 & -- & -- \\
++ two modules & $0.741\pm0.003$ & $+5.7$ & $+0.47\pm0.36$ (3/3) \\
++ learned lateral weights & $0.746\pm0.001$ & $+0.50\pm0.37$ (3/3) & -- \\
++ cascade (stream input also to module 2) & $0.746\pm0.000$ & $+0.03$ & $+0.99\pm0.12$ (3/3) \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{C. The full model of B, run again with different weight sharing}} \\
+One prototype set for all positions & $0.7457\pm0.0010$ & -- & $+0.98$ (3/3) \\
+One set per quadrant & $0.7492\pm0.0008$ & $+0.35\pm0.06$ (3/3) & $+1.33$ (3/3) \\
+One smaller set for each of 16 regions & $\mathbf{0.7515\pm0.0002}$ & $+0.58\pm0.09$ (3/3) & $+1.56$ (3/3) \\
+\bottomrule
+\end{tabular}
+\caption{Building up the relational memory on Gabor input (full CIFAR-10). ``Step'' is the change in points from the row above; in block C it is the change from the shared set. The last column compares with random features of the same total size.}
+\label{tab:build}
+\end{table}
 
 One control changed our reading of an earlier step. When coarse colour channels were given only to the read-out, random features caught up with the memories. The memories regained their lead ($+0.47\pm0.36$, 3/3) only when a separate stream gave them the same colour information.
+Twice as many prototypes per stream raised the shared model to 0.755 (one seed), $+0.69$ over random features of that size.
 
 \subsection{Learned prototypes must be kept apart}
 On raw tokens, every form of learning was worse than random directions (Table~\ref{tab:decor}). Learned prototypes were about four times more similar to each other than random ones, because they follow the dominant, correlated directions of the data.
@@ -171,11 +201,35 @@ refined. The gain from learning shrank with width. With only 10\,000 labels it w
 
 \paragraph{Depth.}
 A four-layer network (1600, 800, 800 and 800 prototypes; layers 2 to 4 divided into 16 groups that each see 64 similar channels, following \cite{coates2011deep}) was compared with one layer of 4096 prototypes, which has about the same number of read-out features (Figure~\ref{fig:depth}, one seed).
-Layers 1 and 2 together reached 0.793 and layers 1 to 3 0.795, level with the wide layer (0.795); the fourth layer lowered accuracy (0.788). Two layers thus matched the wide layer with about 40\,\% fewer features, but depth did not raise the best accuracy.
+The same four layers with unlearned patches everywhere serve as the control (Table~\ref{tab:depth}).
+
+With learned prototypes, layers 1 and 2 together reached 0.793 and layers 1 to 3 0.795, level with the wide layer (0.795); the fourth layer lowered accuracy (0.788). Two learned layers thus matched the wide layer with about 40\,\% fewer features, but depth did not raise the best accuracy.
+Learning helped in every layer, and more in the deeper ones: from $+1.6$ points in layer~1 to $+4.0$ in layer~4. The benefit of adding the second layer, however, was nearly the same without learning ($+1.2$ points) as with it ($+1.3$), so it comes from the structure.
+What learning changed is what happens after that: a third layer cost the unlearned network 1.0 points but not the learned one ($+0.2$). With 10\,000 labels the picture was mixed: learning still helped each layer read out alone, but not the combinations of three or four layers.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Read-out from (one seed) & Unlearned & Learned & Gain & Gain, 10\,000 labels \\
+\midrule
+Layer 1 & 0.764 & 0.780 & $+1.6$ & $+1.1$ \\
+Layer 2 & 0.724 & 0.742 & $+1.8$ & $+0.3$ \\
+Layer 3 & 0.707 & 0.733 & $+2.6$ & $+2.1$ \\
+Layer 4 & 0.674 & 0.714 & $+4.0$ & $+2.5$ \\
+\midrule
+Layers 1--2 & \textbf{0.775} & 0.793 & $+1.8$ & $+0.3$ \\
+Layers 1--3 & 0.766 & \textbf{0.795} & $+2.9$ & $-1.2$ \\
+Layers 1--4 & 0.767 & 0.788 & $+2.1$ & $-0.6$ \\
+\bottomrule
+\end{tabular}
+\caption{The deep network on whitened pixels with learned and unlearned prototypes (full CIFAR-10). Gains in points. In the unlearned network the layers below are unlearned too, so the gain of a deeper layer includes that of the layers it reads.}
+\label{tab:depth}
+\end{table}
 
 \begin{figure}[t]
 \centering\includegraphics[width=.74\textwidth]{figures/width_depth.pdf}
-\caption{Accuracy against the number of read-out features on whitened pixels. Solid lines: one layer with 400, 1600 and 4096 prototypes (3 seeds). Dashed: a deep network read out from its first one, two, three or four layers together (one seed).}
+\caption{Accuracy against the number of read-out features on whitened pixels. Solid lines: one layer with 400, 1600 and 4096 prototypes (3 seeds). Dashed: the four-layer network read out from its first one, two, three or four layers together (one seed). Blue: learned prototypes; grey: unlearned patches.}
 \label{fig:depth}
 \end{figure}
 
@@ -220,10 +274,17 @@ in which a prototype learns more slowly the more a read-out relies on it, did as
 false alarm when a familiar context returned. Used to select which of several memory modules learns, the signal routed A, B, C, A to modules 0, 1, 2, 0 in every seed and gave the best code for a new read-out (0.590 against 0.563), although drift was higher (1.3).
 Gradual change remained invisible to every gate. These mechanisms were motivated by the modular organisation of cortico-thalamo-basal-ganglia loops \cite{foster2021,aoki2019,yao2026}; they are not models of those circuits.
 
+\textbf{Two circuit ideas failed.} Five changes were tested; the monitor memory, module selection and target-dependent plasticity control \emph{when and where} the memory learns, and all three worked. The two that changed the \emph{architecture} did not (2 seeds, 20\,000 training images).
+Three parallel modules, one per frequency, beat a single memory with one front end ($0.606\pm0.008$ against $0.583\pm0.007$), but one memory over the same three streams did almost as well ($0.602\pm0.011$), so the gain came from the separate front ends.
+A hub memory storing combinations of the modules' best matches was worse than the single memory ($0.566\pm0.010$, $-1.7$).
+
 \subsection{What did not help}
 \label{sec:negative}
 \begin{itemize}
 \item \textbf{ART~3 mechanisms.} Transmitter fatigue, search and top-down reset changed which inputs were learned, but accuracy by at most 0.1 points. Without decorrelation, fatigue could not prevent crowding ($-0.5$).
+\item \textbf{Stacking relational memories.} In a stack of four layers of equal size, accuracy fell with every layer read out alone: 0.658, 0.637, 0.590 and 0.554 (one seed). Learned prototypes beat random ones only in layer~1; in layer~4 they were worse (0.554 against 0.600).
+Together with the pixel network of Section~\ref{sec:pixels}, where learning did help in every layer, this suggests that label-free layers add little beyond the second.
+\item \textbf{Graded symmetry.} On five levels of mirror symmetry the memory did not beat its same-size random control (0.291 against 0.293, chance 0.2); a memory that relates mirrored instead of neighbouring positions suits this task better and is reported separately \cite{fatan2026}.
 \item \textbf{Topographic maps.} Prototypes arranged on a sheet formed maps, at a cost of 0.0 to 0.2 points. On pixels, a self-organising map was 1.2 points below $k$-means in the first layer (one seed).
 \item \textbf{Radial basis units} instead of the triangle code: $-0.8$ (0/3). They respond to every input, so the code is redundant.
 \item \textbf{Mushroom-body expansions} lost to same-size random features at every sparsity from 5 to 50\,\%, and also with 10 or 100 labels per class.
@@ -233,7 +294,7 @@ Gradual change remained invisible to every gate. These mechanisms were motivated
 \end{itemize}
 
 \section{Discussion}
-\textbf{Structure first, learning second.} Most of the accuracy came from what is stored and how it is organised: relations, regions, streams, whitening and width. Learned prototypes added 0.6 to 2.1 points, and only when their redundancy was controlled, by whitening the input or by
+\textbf{Structure first, learning second.} Most of the accuracy came from what is stored and how it is organised: relations, regions, streams, whitening and width. Learned prototypes added 0.6 to 2.1 points in one layer and up to 2.9 in several, and only when their redundancy was controlled, by whitening the input or by
 repulsion between prototypes. This offers a simple reading of why local learning rules often fail to beat random weights: without decorrelation they spend their units on the same dominant directions.
 
 \textbf{A fully local rule is enough.} Competitive ART with maturation and lateral decorrelation matched $k$-means, which needs repeated passes over stored data. The same maturation that keeps a read-out stable costs almost nothing in accuracy.
@@ -244,7 +305,7 @@ patches) probably limits it more than the memory itself, but we did not separate
 \paragraph{Limitations.}
 \begin{itemize}
 \item One data set of small images. Most accuracies are measured with a linear read-out and are far below those of networks trained end to end.
-\item Two or three seeds in most experiments, five in the main decorrelation result. The four-layer network, the SOM comparison and part of Section~\ref{sec:negative} have one seed, and the unlearned control of the four-layer network is not included.
+\item Two or three seeds in most experiments, five in the main decorrelation result. The four-layer network, the SOM comparison and part of Section~\ref{sec:negative} have one seed.
 \item Many variants were compared on the CIFAR-10 test images. The read-out's $\lambda$ was always chosen on training images, but the choice of the best model was not, so the best accuracies are slightly optimistic.
 \item The combination with regional ART has no control of exactly the same size; the nearest is the layer of 4096 random patches.
 \item The continual-learning streams are class splits of CIFAR-10.
@@ -254,7 +315,7 @@ patches) probably limits it more than the memory itself, but we did not separate
 A memory of parts and relations improves label-free image features beyond what extra random features give. Its prototypes are worth learning only if they are kept apart, and maturation lets the memory keep learning without disturbing what depends on it. The seed-matched
 comparison with unlearned prototypes is cheap, and it changed our conclusions several times; we suggest reporting it for any local learning rule.
 
-\paragraph{Code and data.} Code, result tables and notebooks are provided in the accompanying repository, \texttt{relational-associative-memory}. The supplement (\texttt{supplement.pdf}) contains all experiments, including the full tables for the negative results. CIFAR-10 is publicly available.
+\paragraph{Code and data.} Code, result tables and notebooks are available at \url{https://github.com/mehdifatan/relational-associative-memory}. The supplement (\texttt{supplement.pdf}) contains all experiments, including the full tables for the negative results. CIFAR-10 is publicly available.
 
 \begin{thebibliography}{99}\small
 \bibitem{aoki2019} S.~Aoki, J.~B. Smith, H.~Li, et al. An open cortico-basal ganglia loop allows limbic control over motor output via the nigrothalamic pathway. \emph{eLife} 8:e49995, 2019.
@@ -264,6 +325,7 @@ comparison with unlearned prototypes is cheap, and it changed our conclusions se
 \bibitem{coates2011single} A.~Coates, A.~Y. Ng, H.~Lee. An analysis of single-layer networks in unsupervised feature learning. In \emph{AISTATS}, PMLR 15:215--223, 2011.
 \bibitem{dasgupta2017} S.~Dasgupta, C.~F. Stevens, S.~Navlakha. A neural algorithm for a fundamental computing problem. \emph{Science} 358:793--796, 2017.
 \bibitem{fatan2025} M.~Fatan Serj, C.~A. Parraga, X.~Otazu. Improving VisNet for object recognition. arXiv:2511.08897, 2025.
+\bibitem{fatan2026} M.~Fatan Serj. A mirror memory for graded bilateral symmetry, and damage cues in detach-and-reattach symmetry datasets. Manuscript in preparation, 2026.
 \bibitem{foldiak1990} P.~F\"oldi\'ak. Forming sparse representations by local anti-Hebbian learning. \emph{Biological Cybernetics} 64:165--170, 1990.
 \bibitem{foster2021} N.~N. Foster, J.~Barry, L.~Korobkova, et al. The mouse cortico-basal ganglia-thalamic network. \emph{Nature} 598:188--194, 2021.
 \bibitem{grossberg1987} S.~Grossberg. Competitive learning: From interactive activation to adaptive resonance. \emph{Cognitive Science} 11:23--63, 1987.

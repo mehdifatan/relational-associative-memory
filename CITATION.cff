@@ -6,5 +6,6 @@ authors:
   - family-names: Fatan Serj
     given-names: Mehdi
     affiliation: "Computer Vision Centre (CVC), Universitat Autònoma de Barcelona"
+repository-code: "https://github.com/mehdifatan/relational-associative-memory"
 license: MIT
 date-released: 2026-12-23

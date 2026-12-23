@@ -1,0 +1,12 @@
+block,model,accuracy,sd,step_points,step_sd,vs_random_points,vs_random_sd,seeds
+A,Gabor maps only (6 frequencies),0.654,,,,,,
+A,+ one memory per stream,0.704,0.001,5.0,,0.72,0.20,3
+A,"+ second module (Gabor stage, then memory)",0.715,0.003,1.14,0.20,0.80,0.12,3
+A,+ third module,0.708,0.001,-0.72,0.30,-0.77,0.05,3
+B,Gabor maps + coarse colour only,0.684,,,,,,
+B,+ two modules (plain second memory),0.741,0.003,5.7,,0.47,0.36,3
+B,+ learned lateral weights,0.746,0.001,0.50,0.37,,,3
+B,+ cascade,0.746,0.000,0.03,,0.99,0.12,3
+C,One prototype set for all positions,0.7457,0.0010,,,0.98,,3
+C,One set per quadrant,0.7492,0.0008,0.35,0.06,1.33,,3
+C,One smaller set for each of 16 regions,0.7515,0.0002,0.58,0.09,1.56,,3
