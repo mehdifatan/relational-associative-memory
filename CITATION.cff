@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the accompanying paper."
+title: "Relational associative memory for label-free vision: what structure adds, and what learning adds"
+type: software
+authors:
+  - family-names: Fatan Serj
+    given-names: Mehdi
+    affiliation: "Computer Vision Centre (CVC), Universitat Autònoma de Barcelona"
+license: MIT
+date-released: 2026-12-23
