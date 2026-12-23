@@ -1,0 +1,6 @@
+model,features,seed0,seed1,seed2
+Regional ART (16 regions),13580,0.7508,0.7489,0.7514
+k-means pixels (1600),6400,0.7755,0.7798,0.7775
+Random patches pixels (1600),6400,0.7571,0.7574,0.7582
+Regional ART + k-means pixels,19980,0.7840,0.7863,0.7838
+Regional ART + random patches,19980,0.7907,0.7912,0.7895

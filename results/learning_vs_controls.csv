@@ -1,0 +1,11 @@
+finding,comparison,gain_points,sd,seeds,wins,group
+1,"Parts + relations vs parts only (ART; 20k images)",2.3,,2,2/2,structure
+5,"Relational code vs same-size random features",1.94,0.17,5,5/5,structure
+6,"Second memory in series vs one memory",1.14,0.20,3,3/3,structure
+6,"16 image regions vs one shared set",0.58,0.09,3,3/3,structure
+5,"ART, plain, vs random prototypes",-0.61,,3,0/3,learning
+5,"ART + decorrelation vs random prototypes",0.58,0.32,5,5/5,learning
+6,"Learned lateral weights vs none",0.50,0.37,3,3/3,learning
+7,"k-means vs unlearned patches, 400",2.05,0.11,3,3/3,learning
+7,"k-means vs unlearned patches, 1600",1.88,0.09,3,3/3,learning
+7,"k-means vs unlearned patches, 4096",0.92,0.47,3,3/3,learning

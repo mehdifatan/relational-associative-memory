@@ -1,0 +1,14 @@
+\documentclass[11pt,border=2pt]{standalone}
+\usepackage[T1]{fontenc}\usepackage{lmodern,amsmath,tikz}\usetikzlibrary{arrows.meta,positioning}
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize,box/.style={draw=black!55,rounded corners=2pt,minimum height=11mm,align=center,inner sep=4pt},>={Stealth[length=2mm]},node distance=5mm]
+\node[box] (im) {image\\$32\times32$};
+\node[box,right=of im] (fe) {front end\\(no learning)};
+\node[box,right=of fe] (tk) {tokens on a grid\\$x_{ij}$};
+\node[box,right=of tk,yshift=9mm,fill=blue!7] (pa) {memory of parts\\$x_{ij}$};
+\node[box,right=of tk,yshift=-9mm,fill=blue!7] (re) {memory of relations\\$[x_{ij},x_{i'j'}]$};
+\node[box,right=26mm of tk,xshift=12mm] (co) {triangle code,\\pooled by region};
+\node[box,right=of co] (ro) {ridge read-out\\(labels)};
+\draw[->] (im)--(fe); \draw[->] (fe)--(tk); \draw[->] (tk)--(pa.west); \draw[->] (tk)--(re.west); \draw[->] (pa.east)--(co); \draw[->] (re.east)--(co); \draw[->] (co)--(ro);
+\end{tikzpicture}
+\end{document}
